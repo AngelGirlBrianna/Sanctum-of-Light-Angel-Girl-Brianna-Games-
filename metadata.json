@@ -1,0 +1,6 @@
+{
+  "name": "Sanctum of Light",
+  "description": "An angelic light-weaving logic puzzle game with Angel Girl Brianna in warm sunlit hues, crafted for phones and laptops.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
