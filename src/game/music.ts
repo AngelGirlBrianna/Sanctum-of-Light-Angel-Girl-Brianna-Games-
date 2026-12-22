@@ -414,6 +414,28 @@ class MusicEngine {
     }
   }
 
+  private isBackgrounded = false;
+
+  public pauseForBackground() {
+    this.isBackgrounded = true;
+    if (this.schedulerTimer !== null) {
+      window.clearInterval(this.schedulerTimer);
+      this.schedulerTimer = null;
+    }
+    this.isPlaying = false;
+    this.nextStepTime = 0;
+    if (this.graphCtx && this.masterGain) {
+      const now = this.graphCtx.currentTime;
+      try {
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(0.0001, now);
+      } catch {
+        this.masterGain.gain.value = 0.0001;
+      }
+    }
+    soundEngine.suspendForBackground();
+  }
+
   public setState(opts: {
     trackId: MusicTrackId;
     enabled: boolean;
@@ -431,7 +453,11 @@ class MusicEngine {
       this.currentStep = 0;
     }
 
-    if (this.enabled && this.soundEnabled) {
+    const hidden =
+      this.isBackgrounded ||
+      (typeof document !== 'undefined' && document.visibilityState === 'hidden');
+
+    if (this.enabled && this.soundEnabled && !hidden) {
       const ctx = soundEngine.getExistingContext();
       if (ctx && ctx.state === 'running') {
         this.startLoop(ctx);
@@ -453,6 +479,12 @@ class MusicEngine {
       this.enabled = true;
       this.soundEnabled = true;
     }
+    if (
+      this.isBackgrounded ||
+      (typeof document !== 'undefined' && document.visibilityState === 'hidden')
+    ) {
+      return;
+    }
     if (!this.enabled || !this.soundEnabled) return;
     const ctx = soundEngine.ensureContext(forceStart);
     if (!ctx) return;
@@ -461,12 +493,15 @@ class MusicEngine {
   }
 
   public resumeIfVisible() {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      this.pauseForBackground();
+      return;
+    }
+    this.isBackgrounded = false;
     if (!this.enabled || !this.soundEnabled) return;
+    soundEngine.resumeFromBackground();
     const ctx = soundEngine.getExistingContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
     this.startLoop(ctx);
     this.rampMaster(0.35);
   }
@@ -488,7 +523,14 @@ class MusicEngine {
 
   private scheduleAhead() {
     const ctx = this.graphCtx;
-    if (!ctx || !this.enabled || !this.soundEnabled || ctx.state !== 'running') {
+    if (
+      !ctx ||
+      this.isBackgrounded ||
+      (typeof document !== 'undefined' && document.visibilityState === 'hidden') ||
+      !this.enabled ||
+      !this.soundEnabled ||
+      ctx.state !== 'running'
+    ) {
       return;
     }
 

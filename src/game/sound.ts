@@ -32,6 +32,27 @@ class SoundEngine {
     return this.ctx;
   }
 
+  public suspendForBackground() {
+    if (this.awesomeAudio && !this.awesomeAudio.paused) {
+      try {
+        this.awesomeAudio.pause();
+        this.awesomeAudio.currentTime = 0;
+      } catch {
+        // Ignore pause error
+      }
+    }
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  public resumeFromBackground() {
+    if (!this.enabled) return;
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
   private getContext(): AudioContext | null {
     return this.ensureContext(false);
   }

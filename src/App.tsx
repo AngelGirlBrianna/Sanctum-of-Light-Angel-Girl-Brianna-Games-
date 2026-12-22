@@ -200,6 +200,16 @@ export default function App() {
       musicEngine.unlockAndStart();
     };
     const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        musicEngine.pauseForBackground();
+      } else {
+        musicEngine.resumeIfVisible();
+      }
+    };
+    const handlePageHide = () => {
+      musicEngine.pauseForBackground();
+    };
+    const handlePageShow = () => {
       if (document.visibilityState === 'visible') {
         musicEngine.resumeIfVisible();
       }
@@ -209,10 +219,16 @@ export default function App() {
     });
     window.addEventListener('keydown', handleFirstGesture);
     document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('freeze', handlePageHide);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
     return () => {
       window.removeEventListener('pointerdown', handleFirstGesture);
       window.removeEventListener('keydown', handleFirstGesture);
       document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('freeze', handlePageHide);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, []);
 

@@ -1,5 +1,12 @@
 # Sanctum of Light — Version History
 
+## v1.4.5 — Mobile Background Audio Fix (2026-12-22)
+- Fixed music and audio continuing to play in the background on phones when switching apps or locking the screen.
+- Added `pauseForBackground()` / `suspendForBackground()` across `src/game/music.ts` and `src/game/sound.ts`, wired to `visibilitychange`, `pagehide`, `pageshow`, and `freeze` lifecycle events in `src/App.tsx`, so audio pauses immediately when leaving the game and resumes cleanly upon returning.
+
+## v1.4.4 — Published Description Update (2026-12-22)
+- Updated `metadata.json`, `index.html`, and `README.md` with the full description: *"An angelic light-weaving logic puzzle game with Angel Girl Brianna in warm sunlit hues, crafted for phones and laptops. Brought to you by Angel Girl Brianna Games."*
+
 ## v1.4.3 — GitHub Pages Auto-Deploy Workflow (2026-12-22)
 - Added `.github/workflows/deploy-pages.yml` so pushing to `main` or `master` automatically builds and publishes **Sanctum of Light** to GitHub Pages.
 

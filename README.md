@@ -1,6 +1,6 @@
 # Sanctum of Light — Angel Girl Brianna Games ©
 
-An angelic light-weaving logic puzzle game featuring **Angel Girl Brianna**, warm sunlit visuals, multi-track Web Audio music, 10 save slots, and full phone/laptop controls.
+An angelic light-weaving logic puzzle game with Angel Girl Brianna in warm sunlit hues, crafted for phones and laptops. Brought to you by Angel Girl Brianna Games.
 
 ## Local Development
 
